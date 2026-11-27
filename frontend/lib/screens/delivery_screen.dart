@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../models/models.dart';
+import '../realtime.dart';
 import '../widgets.dart';
 
 /// Delivery scheduling & tracking for one subscription.
@@ -12,7 +13,12 @@ class DeliveryScreen extends StatefulWidget {
   State<DeliveryScreen> createState() => _DeliveryScreenState();
 }
 
-class _DeliveryScreenState extends State<DeliveryScreen> {
+class _DeliveryScreenState extends State<DeliveryScreen> with RealtimeReload<DeliveryScreen> {
+  @override
+  Set<String> get realtimeTopics => {'subscriptions'};
+  @override
+  void onRealtime() => _reload();
+
   static const _statuses = ['scheduled', 'out_for_delivery', 'delivered', 'missed', 'cancelled'];
   late Future<List<Delivery>> _future;
 

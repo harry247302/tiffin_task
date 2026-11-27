@@ -3,5 +3,5 @@
 /// (Android emulator talking to a local backend: http://10.0.2.2:8000)
 const String kBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://103.176.85.173:8000',
+  defaultValue: 'http://localhost:8000',
 );

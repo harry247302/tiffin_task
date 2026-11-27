@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../realtime.dart';
 import 'login_screen.dart';
 import 'plan_list_screen.dart';
 import 'subscription_list_screen.dart';
@@ -14,6 +15,18 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    realtime.start();
+  }
+
+  @override
+  void dispose() {
+    realtime.stop();
+    super.dispose();
+  }
 
   Future<void> _logout() async {
     await api.logout();

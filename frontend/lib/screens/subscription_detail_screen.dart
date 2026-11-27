@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../models/models.dart';
+import '../realtime.dart';
 import '../widgets.dart';
 import 'delivery_screen.dart';
 
@@ -12,7 +13,13 @@ class SubscriptionDetailScreen extends StatefulWidget {
   State<SubscriptionDetailScreen> createState() => _SubscriptionDetailScreenState();
 }
 
-class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
+class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen>
+    with RealtimeReload<SubscriptionDetailScreen> {
+  @override
+  Set<String> get realtimeTopics => {'subscriptions', 'plans'};
+  @override
+  void onRealtime() => _reload();
+
   late Future<Subscription> _future;
 
   @override

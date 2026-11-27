@@ -28,6 +28,7 @@ class ApiClient {
   void Function()? onUnauthorized;
 
   bool get isLoggedIn => _token != null;
+  String? get token => _token;
 
   Future<void> loadSession() async {
     final p = await SharedPreferences.getInstance();

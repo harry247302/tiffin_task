@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../models/models.dart';
+import '../realtime.dart';
 import '../widgets.dart';
 import 'plan_detail_screen.dart';
 import 'plan_form_screen.dart';
@@ -12,7 +13,12 @@ class PlanListScreen extends StatefulWidget {
   State<PlanListScreen> createState() => _PlanListScreenState();
 }
 
-class _PlanListScreenState extends State<PlanListScreen> {
+class _PlanListScreenState extends State<PlanListScreen> with RealtimeReload<PlanListScreen> {
+  @override
+  Set<String> get realtimeTopics => {'plans'};
+  @override
+  void onRealtime() => _reload();
+
   late Future<List<Plan>> _future;
   final _search = TextEditingController();
   bool _mine = false;

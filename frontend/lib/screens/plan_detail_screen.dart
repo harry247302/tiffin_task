@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../models/models.dart';
+import '../realtime.dart';
 import '../widgets.dart';
 import 'menu_item_dialog.dart';
 import 'plan_form_screen.dart';
@@ -14,7 +15,12 @@ class PlanDetailScreen extends StatefulWidget {
   State<PlanDetailScreen> createState() => _PlanDetailScreenState();
 }
 
-class _PlanDetailScreenState extends State<PlanDetailScreen> {
+class _PlanDetailScreenState extends State<PlanDetailScreen> with RealtimeReload<PlanDetailScreen> {
+  @override
+  Set<String> get realtimeTopics => {'plans', 'menu'};
+  @override
+  void onRealtime() => _reload();
+
   late Future<(Plan, List<MenuItem>)> _future;
   bool _changed = false;
 

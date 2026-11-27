@@ -59,3 +59,14 @@ def test_flow():
     assert c.patch(f"/subscriptions/{sid}/cancel", headers=cust, json={"reason": "moving"}).json()["status"] == "cancelled"
     assert c.patch(f"/tiffin/plans/{pid}/deactivate", headers=prov).json()["is_active"] is False
     assert c.delete(f"/tiffin/menu/{mid}", headers=prov).status_code == 204
+
+
+def test_realtime_broadcast():
+    h = auth("rt@example.com")
+    token = h["Authorization"].split()[1]
+    with c.websocket_connect(f"/ws?token={token}") as ws:
+        r = c.post("/tiffin/plans", headers=h, json={"name": "RT", "duration_days": 3, "price": "10"})
+        assert r.status_code == 201
+        assert ws.receive_json()["topic"] == "plans"
+        c.patch(f"/tiffin/plans/{r.json()['id']}/deactivate", headers=h)
+        assert ws.receive_json()["topic"] == "plans"
