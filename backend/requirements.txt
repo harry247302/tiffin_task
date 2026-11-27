@@ -1,0 +1,10 @@
+fastapi>=0.115
+uvicorn[standard]>=0.34
+SQLAlchemy>=2.0.40,<2.1
+psycopg2-binary>=2.9.11
+PyJWT>=2.10
+pydantic[email]>=2.12
+pydantic-settings>=2.7
+python-dotenv>=1.0
+httpx>=0.28
+pytest>=8
