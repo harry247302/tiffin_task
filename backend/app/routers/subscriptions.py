@@ -23,7 +23,7 @@ def _get_sub(db: Session, sub_id: int, user: User) -> TiffinSubscription:
     sub = db.get(TiffinSubscription, sub_id)
     if not sub:
         raise HTTPException(404, "Subscription not found")
-    if user.id not in (sub.user_id, sub.plan.provider_id):
+    if not user.is_admin and user.id not in (sub.user_id, sub.plan.provider_id):
         raise HTTPException(403, "Not allowed")
     return sub
 

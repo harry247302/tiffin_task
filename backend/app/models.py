@@ -5,6 +5,7 @@ from sqlalchemy import (BigInteger, Boolean, Date, DateTime, ForeignKey, Integer
                         Numeric, SmallInteger, String, Text, UniqueConstraint, func)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from .config import settings
 from .database import Base
 
 BigInt = BigInteger().with_variant(Integer, "sqlite")
@@ -17,6 +18,10 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    @property
+    def is_admin(self) -> bool:
+        return self.email.lower() in {e.strip().lower() for e in settings.admin_emails.split(",") if e.strip()}
 
 
 class TiffinPlan(Base):

@@ -25,6 +25,7 @@ class ApiClient {
   String? _token;
   int? userId;
   String? userName;
+  bool isAdmin = false;
   void Function()? onUnauthorized;
 
   bool get isLoggedIn => _token != null;
@@ -35,6 +36,7 @@ class ApiClient {
     _token = p.getString('token');
     userId = p.getInt('user_id');
     userName = p.getString('user_name');
+    isAdmin = p.getBool('is_admin') ?? false;
   }
 
   Future<void> _saveSession(String? token, User? u) async {
@@ -42,14 +44,17 @@ class ApiClient {
     _token = token;
     userId = u?.id;
     userName = u?.name;
+    isAdmin = u?.isAdmin ?? false;
     if (token == null) {
       await p.remove('token');
       await p.remove('user_id');
       await p.remove('user_name');
+      await p.remove('is_admin');
     } else {
       await p.setString('token', token);
       await p.setInt('user_id', u!.id);
       await p.setString('user_name', u.name);
+      await p.setBool('is_admin', u.isAdmin);
     }
   }
 
@@ -190,6 +195,21 @@ class ApiClient {
   Future<Delivery> updateDelivery(int subId, int id, String status) async =>
       Delivery.fromJson(await _send('PATCH', '/subscriptions/$subId/deliveries/$id',
           body: {'status': status}));
+}
+
+extension AdminApi on ApiClient {
+  Future<Map<String, dynamic>> adminStats() async =>
+      Map<String, dynamic>.from(await _send('GET', '/admin/stats'));
+  Future<List<User>> adminUsers() async =>
+      (await _send('GET', '/admin/users') as List).map((e) => User.fromJson(e)).toList();
+  Future<List<Plan>> adminPlans() async =>
+      (await _send('GET', '/admin/plans') as List).map((e) => Plan.fromJson(e)).toList();
+  Future<Plan> adminSetPlanActive(int id, bool active) async =>
+      Plan.fromJson(await _send('PATCH', '/admin/plans/$id', body: {'is_active': active}));
+  Future<List<Subscription>> adminSubscriptions({String? status}) async =>
+      (await _send('GET', '/admin/subscriptions', query: {'status': status}) as List)
+          .map((e) => Subscription.fromJson(e))
+          .toList();
 }
 
 final api = ApiClient.instance;

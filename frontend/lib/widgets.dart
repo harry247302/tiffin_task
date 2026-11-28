@@ -109,6 +109,42 @@ class ContentWidth extends StatelessWidget {
       Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
 }
 
+const brandGreen = Color(0xFF1DB35B);
+
+/// Veg / non-veg indicator square used on food listings.
+class VegMark extends StatelessWidget {
+  final String planType;
+  const VegMark(this.planType, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final c = planType == 'non_veg' ? Colors.red : Colors.green;
+    return Container(
+      width: 16,
+      height: 16,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(border: Border.all(color: c, width: 1.5), borderRadius: BorderRadius.circular(3)),
+      child: DecoratedBox(decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+    );
+  }
+}
+
+/// Small rounded tag, e.g. "Jain" or "3 meals/day".
+class Tag extends StatelessWidget {
+  final String text;
+  final IconData? icon;
+  final Color color;
+  const Tag(this.text, {super.key, this.icon, this.color = brandGreen});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(6)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
+          Text(text, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w500)),
+        ]),
+      );
+}
+
 class StatusChip extends StatelessWidget {
   final String status;
   const StatusChip(this.status, {super.key});

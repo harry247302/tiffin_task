@@ -11,9 +11,10 @@ class User {
   final int id;
   final String name;
   final String email;
-  User({required this.id, required this.name, required this.email});
+  final bool isAdmin;
+  User({required this.id, required this.name, required this.email, this.isAdmin = false});
   factory User.fromJson(Map<String, dynamic> j) =>
-      User(id: j['id'], name: j['name'], email: j['email']);
+      User(id: j['id'], name: j['name'], email: j['email'], isAdmin: j['is_admin'] == true);
 }
 
 class Plan {

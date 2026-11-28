@@ -55,8 +55,11 @@ class _PlanListScreenState extends State<PlanListScreen> with RealtimeReload<Pla
             TextField(
               controller: _search,
               decoration: InputDecoration(
-                hintText: 'Search plans',
+                hintText: 'Search tiffin plans',
                 prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: Colors.grey.shade100,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
                 suffixIcon: IconButton(icon: const Icon(Icons.clear), onPressed: () {
                   _search.clear();
                   _reload();
@@ -101,7 +104,7 @@ class _PlanListScreenState extends State<PlanListScreen> with RealtimeReload<Pla
                   : GridView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 480, mainAxisExtent: 150, crossAxisSpacing: 12, mainAxisSpacing: 12),
+                          maxCrossAxisExtent: 480, mainAxisExtent: 170, crossAxisSpacing: 12, mainAxisSpacing: 12),
                       itemCount: plans.length,
                       itemBuilder: (_, i) => _PlanCard(plan: plans[i], onTap: () => _open(PlanDetailScreen(planId: plans[i].id))),
                     ),
@@ -121,6 +124,10 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14), side: BorderSide(color: Colors.grey.shade300)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -128,21 +135,34 @@ class _PlanCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
+              VegMark(plan.planType),
+              const SizedBox(width: 8),
               Expanded(
                   child: Text(plan.name,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
               if (!plan.isActive) const StatusChip('cancelled'),
             ]),
             const SizedBox(height: 4),
-            Text(plan.description ?? '', maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(plan.description ?? '',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, children: [
+              Tag(label(plan.planType), icon: Icons.eco),
+              Tag('${plan.mealsPerDay} meal${plan.mealsPerDay > 1 ? 's' : ''}/day', icon: Icons.restaurant),
+              Tag('${plan.durationDays} days', icon: Icons.calendar_month),
+            ]),
             const Spacer(),
             Row(children: [
-              Chip(label: Text(label(plan.planType)), visualDensity: VisualDensity.compact),
-              const SizedBox(width: 8),
-              Text('${plan.durationDays} days · ${plan.mealsPerDay}/day'),
+              Text(fmtMoney(plan.price), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const Spacer(),
-              Text(fmtMoney(plan.price),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              OutlinedButton.icon(
+                onPressed: onTap,
+                icon: const Icon(Icons.add, size: 16),
+                label: const Text('Subscribe'),
+                style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+              ),
             ]),
           ]),
         ),

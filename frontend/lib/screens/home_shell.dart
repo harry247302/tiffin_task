@@ -41,6 +41,7 @@ class _HomeShellState extends State<HomeShell> {
     final pages = const [PlanListScreen(), SubscriptionListScreen()];
     return Scaffold(
       appBar: AppBar(
+        centerTitle: false,
         title: Text(_index == 0 ? 'Tiffin Plans' : 'Subscriptions'),
         actions: [
           Center(child: Text(api.userName ?? '')),

@@ -58,7 +58,30 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('New subscription')),
+      appBar: AppBar(title: const Text('Create subscription')),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          decoration: BoxDecoration(color: Colors.white, boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, -2))
+          ]),
+          child: Row(children: [
+            Expanded(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(_plan == null ? '—' : fmtMoney(_plan!.price),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text('Total', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+              ]),
+            ),
+            FilledButton(
+              onPressed: _busy ? null : _save,
+              child: _busy
+                  ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Create subscription'),
+            ),
+          ]),
+        ),
+      ),
       body: FutureBody<List<Plan>>(
         future: _plans,
         onRetry: () => setState(() => _plans = api.listPlans(isActive: true)),
@@ -71,6 +94,28 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
             child: Form(
               key: _form,
               child: ListView(padding: const EdgeInsets.all(16), children: [
+                if (_plan != null)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                        color: const Color(0xFFEFFAF3),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: brandGreen)),
+                    child: Row(children: [
+                      VegMark(_plan!.planType),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(_plan!.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                          const SizedBox(height: 2),
+                          Text('${_plan!.durationDays} days · ${_plan!.mealsPerDay} meal(s)/day',
+                              style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+                        ]),
+                      ),
+                      Text(fmtMoney(_plan!.price), style: const TextStyle(fontWeight: FontWeight.bold)),
+                    ]),
+                  ),
                 DropdownButtonFormField<Plan>(
                   value: selected,
                   isExpanded: true,
@@ -100,13 +145,6 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
                   maxLines: 3,
                   decoration: const InputDecoration(labelText: 'Delivery address'),
                   validator: (v) => (v == null || v.trim().length < 3) ? 'Enter a delivery address' : null,
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _busy ? null : _save,
-                  child: _busy
-                      ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Create subscription'),
                 ),
               ]),
             ),

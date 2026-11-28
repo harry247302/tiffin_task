@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .realtime import hub
-from .routers import auth, plans, subscriptions
+from .routers import admin, auth, plans, subscriptions
 
 app = FastAPI(title="Tiffin Service API", version="1.0.0")
 app.add_middleware(
@@ -15,9 +15,12 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(plans.router)
 app.include_router(subscriptions.router)
+app.include_router(admin.router)
 
 
 def _topic(path: str):
+    if path.startswith("/admin"):
+        return "subscriptions" if "/subscriptions" in path else "plans"
     if path.startswith("/subscriptions"):
         return "subscriptions"  # includes deliveries
     if path.startswith("/tiffin/menu"):

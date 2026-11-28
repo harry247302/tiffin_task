@@ -8,6 +8,20 @@ import 'menu_item_dialog.dart';
 import 'plan_form_screen.dart';
 import 'subscription_form_screen.dart';
 
+class _Stat extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String caption;
+  const _Stat(this.icon, this.value, this.caption);
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Icon(icon, size: 22, color: Colors.grey.shade700),
+        const SizedBox(height: 4),
+        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(caption, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+      ]);
+}
+
 class PlanDetailScreen extends StatefulWidget {
   final int planId;
   const PlanDetailScreen({super.key, required this.planId});
@@ -90,28 +104,36 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> with RealtimeReload
             final owner = plan.providerId == api.userId;
             return ContentWidth(
               child: ListView(padding: const EdgeInsets.all(16), children: [
-                Row(children: [
-                  Expanded(child: Text(plan.name, style: Theme.of(context).textTheme.headlineSmall)),
-                  StatusChip(plan.isActive ? 'active' : 'cancelled'),
-                ]),
-                const SizedBox(height: 8),
-                if ((plan.description ?? '').isNotEmpty) Text(plan.description!),
-                const SizedBox(height: 12),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  Chip(avatar: const Icon(Icons.eco, size: 16), label: Text(label(plan.planType))),
-                  Chip(avatar: const Icon(Icons.calendar_month, size: 16), label: Text('${plan.durationDays} days')),
-                  Chip(avatar: const Icon(Icons.restaurant, size: 16), label: Text('${plan.mealsPerDay} meal(s)/day')),
-                  Chip(avatar: const Icon(Icons.currency_rupee, size: 16), label: Text(fmtMoney(plan.price))),
-                ]),
-                const SizedBox(height: 16),
-                Wrap(spacing: 8, runSpacing: 8, children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(plan.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      if ((plan.description ?? '').isNotEmpty)
+                        Text(plan.description!, style: TextStyle(color: Colors.grey.shade700)),
+                      const SizedBox(height: 6),
+                      Text(plan.isActive ? 'Open · Accepting subscriptions' : 'Closed',
+                          style: TextStyle(
+                              color: plan.isActive ? brandGreen : Colors.red, fontWeight: FontWeight.w500)),
+                    ]),
+                  ),
                   if (plan.isActive)
                     FilledButton.icon(
-                      icon: const Icon(Icons.shopping_bag),
+                      icon: const Icon(Icons.add, size: 18),
                       label: const Text('Subscribe'),
                       onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => SubscriptionFormScreen(plan: plan))),
                     ),
+                ]),
+                const SizedBox(height: 16),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  _Stat(Icons.eco_outlined, label(plan.planType), 'Type'),
+                  _Stat(Icons.calendar_month_outlined, '${plan.durationDays} days', 'Duration'),
+                  _Stat(Icons.restaurant_outlined, '${plan.mealsPerDay}/day', 'Meals'),
+                  _Stat(Icons.currency_rupee, fmtMoney(plan.price), 'Price'),
+                ]),
+                const SizedBox(height: 12),
+                Wrap(spacing: 8, runSpacing: 8, children: [
                   if (owner) ...[
                     OutlinedButton.icon(
                         icon: const Icon(Icons.edit), label: const Text('Edit'), onPressed: () => _editPlan(plan)),
@@ -124,7 +146,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> with RealtimeReload
                 ]),
                 const Divider(height: 32),
                 Row(children: [
-                  Expanded(child: Text('Weekly menu', style: Theme.of(context).textTheme.titleLarge)),
+                  const Expanded(child: Text('Menu this week', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
                   if (owner)
                     TextButton.icon(
                         icon: const Icon(Icons.add), label: const Text('Add item'), onPressed: () => _menuDialog(plan)),
@@ -133,16 +155,24 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> with RealtimeReload
                 for (var d = 0; d < 7; d++)
                   if (menu.any((m) => m.dayOfWeek == d))
                     Card(
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12), side: BorderSide(color: Colors.grey.shade300)),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(dayNames[d], style: Theme.of(context).textTheme.titleMedium),
+                          Tag(dayNames[d], color: Colors.green.shade800),
+                          const SizedBox(height: 4),
                           for (final m in menu.where((m) => m.dayOfWeek == d))
                             ListTile(
                               dense: true,
                               contentPadding: EdgeInsets.zero,
-                              title: Text(m.itemName),
-                              subtitle: Text([label(m.mealType), if ((m.description ?? '').isNotEmpty) m.description!].join(' · ')),
+                              leading: SizedBox(
+                                  width: 64,
+                                  child: Text(m.mealType.toUpperCase(),
+                                      style: TextStyle(fontSize: 11, color: Colors.grey.shade600, letterSpacing: .5))),
+                              title: Text(m.itemName, style: const TextStyle(fontWeight: FontWeight.w500)),
+                              subtitle: (m.description ?? '').isEmpty ? null : Text(m.description!),
                               trailing: owner
                                   ? Row(mainAxisSize: MainAxisSize.min, children: [
                                       IconButton(
