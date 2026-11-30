@@ -7,11 +7,29 @@ from .realtime import hub
 from .routers import admin, auth, plans, subscriptions
 
 app = FastAPI(title="Tiffin Service API", version="1.0.0")
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
+#     allow_methods=["*"], allow_headers=["*"],
+# )
+origins = [
+    origin.strip()
+    for origin in settings.cors_origins.split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
-    allow_methods=["*"], allow_headers=["*"],
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+@app.get("/")
+def root():
+    return {
+        "message": "Tiffin Service API is running",
+        "status": "ok"
+    }
 app.include_router(auth.router)
 app.include_router(plans.router)
 app.include_router(subscriptions.router)
