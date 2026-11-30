@@ -1,0 +1,23 @@
+# Render Blueprint: deploys the FastAPI backend (WebSockets work on Render).
+services:
+  - type: web
+    name: tiffin-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # migrate.py is idempotent (CREATE TABLE IF NOT EXISTS), so it is safe on every start.
+    # Keep a single worker: the realtime hub lives in process memory.
+    startCommand: python migrate.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
